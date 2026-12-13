@@ -1,0 +1,399 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "Site Configuration",
+      "description": "Public website settings, social channel URLs, hero copy, active portrait, and live counter baselines managed from the Website Admin Panel.",
+      "type": "object",
+      "properties": {
+        "facebookHandle": {
+          "type": "string",
+          "description": "Primary creator handle (e.g. @blameriad)",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "facebookUrl": {
+          "type": "string",
+          "description": "Facebook Page URL",
+          "maxLength": 300
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "description": "YouTube channel URL",
+          "maxLength": 300
+        },
+        "instagramUrl": {
+          "type": "string",
+          "description": "Instagram profile URL",
+          "maxLength": 300
+        },
+        "tiktokUrl": {
+          "type": "string",
+          "description": "TikTok profile URL",
+          "maxLength": 300
+        },
+        "officialShortUrl": {
+          "type": "string",
+          "description": "Official creator short link",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "contactWhatsApp": {
+          "type": "string",
+          "description": "Direct WhatsApp booking number",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "Direct voice phone number",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "heroPortraitSrc": {
+          "type": "string",
+          "description": "Active Hero portrait image path",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "heroHeadline": {
+          "type": "string",
+          "description": "Primary Hero headline",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "description": "Primary Hero introduction copy",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "facebookCount": {
+          "type": "number",
+          "description": "Calibrated Facebook followers baseline count"
+        },
+        "youtubeCount": {
+          "type": "number",
+          "description": "Calibrated YouTube subscribers baseline count"
+        },
+        "shortBiography": {
+          "type": "string",
+          "description": "Short biography displayed in About Blame",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "facebookHandle",
+        "facebookUrl",
+        "youtubeUrl",
+        "instagramUrl",
+        "tiktokUrl",
+        "officialShortUrl",
+        "contactWhatsApp",
+        "contactPhone",
+        "heroPortraitSrc",
+        "heroHeadline",
+        "heroSubtitle",
+        "facebookCount",
+        "youtubeCount",
+        "shortBiography",
+        "updatedAt"
+      ]
+    },
+    "PromoInquiry": {
+      "title": "Promotional Ad Inquiry",
+      "description": "Commercial brand sponsorship and promotional ad request submitted by visitors and managed in the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "contactInfo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "packageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Facebook & YouTube", "Facebook Page", "YouTube Channel"],
+          "maxLength": 40
+        },
+        "budgetRange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "booked", "archived"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandName",
+        "contactInfo",
+        "packageId",
+        "platform",
+        "budgetRange",
+        "brief",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StrategyMilestone": {
+      "title": "Strategy Milestone Status",
+      "description": "Admin-controlled status override for each Creator Strategy action item.",
+      "type": "object",
+      "properties": {
+        "actionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "in_progress", "completed"],
+          "maxLength": 20
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actionId", "status", "updatedAt"]
+    },
+    "OutreachEntry": {
+      "title": "Outreach Campaign Log Entry",
+      "description": "Media and press outreach campaign row displayed publicly as fixed and managed by admins.",
+      "type": "object",
+      "properties": {
+        "outlet": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "angle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "date": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "in_progress", "completed"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "outlet",
+        "section",
+        "angle",
+        "date",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExtraChannel": {
+      "title": "Extra Social Channel",
+      "description": "Custom social link added via the Website Admin Panel for the Direct Channels bar.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["platform", "handle", "url", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Authorized Team User",
+      "description": "Authorized Management or Moderator user UID entry created exclusively by the Main Admin.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["management", "moderator", "admin"],
+          "maxLength": 16
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    },
+    "SupportMessage": {
+      "title": "Customer Support Inbox Message",
+      "description": "24/7 customer support inquiry or AI Live Chat handoff saved to Firestore and managed inside the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "visitorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "visitorContact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "Promo Ad Support",
+            "Collab / Press",
+            "General Question",
+            "Live Chat Handoff",
+            "Technical Help"
+          ],
+          "maxLength": 40
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "channelSource": {
+          "type": "string",
+          "enum": ["support_inbox", "ai_live_chat"],
+          "maxLength": 24
+        },
+        "aiTranscript": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "replied", "resolved"],
+          "maxLength": 20
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "visitorName",
+        "visitorContact",
+        "topic",
+        "message",
+        "channelSource",
+        "aiTranscript",
+        "status",
+        "adminReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global site settings document (specifically /siteConfig/main)."
+    },
+    "/promoInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/PromoInquiry" },
+      "description": "Brand promotional ad booking inquiries (PII protected: admin-only read/update/delete)."
+    },
+    "/strategyMilestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/StrategyMilestone" },
+      "description": "Strategy pillar milestone statuses managed by admins."
+    },
+    "/outreachLogs/{entryId}": {
+      "schema": { "$ref": "#/entities/OutreachEntry" },
+      "description": "Outreach & Publication Log entries managed by admins."
+    },
+    "/extraChannels/{channelId}": {
+      "schema": { "$ref": "#/entities/ExtraChannel" },
+      "description": "Additional social channels shown in Direct Channels."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin access roster."
+    },
+    "/supportMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "24/7 customer support inbox and AI chat handoff tickets (PII protected: admin-only read/update/delete)."
+    }
+  }
+}

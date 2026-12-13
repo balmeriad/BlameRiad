@@ -1,0 +1,249 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened security helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'tourblame@gmail.com';
+    }
+
+    function isManagementOrAbove() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['management', 'admin']
+      );
+    }
+
+    function isStaff() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['management', 'moderator', 'admin']
+      );
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'facebookHandle', 'facebookUrl', 'youtubeUrl', 'instagramUrl',
+          'tiktokUrl', 'officialShortUrl', 'contactWhatsApp', 'contactPhone',
+          'heroPortraitSrc', 'heroHeadline', 'heroSubtitle',
+          'facebookCount', 'youtubeCount', 'shortBiography', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'facebookHandle', 'facebookUrl', 'youtubeUrl', 'instagramUrl',
+          'tiktokUrl', 'officialShortUrl', 'contactWhatsApp', 'contactPhone',
+          'heroPortraitSrc', 'heroHeadline', 'heroSubtitle',
+          'facebookCount', 'youtubeCount', 'shortBiography', 'updatedAt'
+        ])
+        && data.facebookHandle is string && data.facebookHandle.size() >= 1 && data.facebookHandle.size() <= 64
+        && data.facebookUrl is string && data.facebookUrl.size() <= 300
+        && data.youtubeUrl is string && data.youtubeUrl.size() <= 300
+        && data.instagramUrl is string && data.instagramUrl.size() <= 300
+        && data.tiktokUrl is string && data.tiktokUrl.size() <= 300
+        && data.officialShortUrl is string && data.officialShortUrl.size() >= 1 && data.officialShortUrl.size() <= 200
+        && data.contactWhatsApp is string && data.contactWhatsApp.size() >= 1 && data.contactWhatsApp.size() <= 40
+        && data.contactPhone is string && data.contactPhone.size() >= 1 && data.contactPhone.size() <= 40
+        && data.heroPortraitSrc is string && data.heroPortraitSrc.size() >= 1 && data.heroPortraitSrc.size() <= 300
+        && data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 140
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 1 && data.heroSubtitle.size() <= 500
+        && data.facebookCount is number && data.facebookCount >= 0 && data.facebookCount <= 1000000000
+        && data.youtubeCount is number && data.youtubeCount >= 0 && data.youtubeCount <= 1000000000
+        && data.shortBiography is string && data.shortBiography.size() >= 1 && data.shortBiography.size() <= 1200
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPromoInquiry(data) {
+      return data.keys().hasAll([
+          'brandName', 'contactInfo', 'packageId', 'platform',
+          'budgetRange', 'brief', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'contactInfo', 'packageId', 'platform',
+          'budgetRange', 'brief', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 120
+        && data.contactInfo is string && data.contactInfo.size() >= 1 && data.contactInfo.size() <= 160
+        && data.packageId is string && data.packageId.size() >= 1 && data.packageId.size() <= 80 && data.packageId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.platform is string && data.platform.size() <= 40 && data.platform in ['Facebook & YouTube', 'Facebook Page', 'YouTube Channel']
+        && data.budgetRange is string && data.budgetRange.size() >= 1 && data.budgetRange.size() <= 120
+        && data.brief is string && data.brief.size() >= 1 && data.brief.size() <= 2000
+        && data.status is string && data.status.size() <= 20 && data.status in ['new', 'reviewed', 'booked', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStrategyMilestone(data) {
+      return data.keys().hasAll(['actionId', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['actionId', 'status', 'updatedAt'])
+        && data.actionId is string && data.actionId.size() >= 1 && data.actionId.size() <= 80 && data.actionId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.status is string && data.status.size() <= 20 && data.status in ['planned', 'in_progress', 'completed']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOutreachEntry(data) {
+      return data.keys().hasAll(['outlet', 'section', 'angle', 'date', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['outlet', 'section', 'angle', 'date', 'status', 'createdAt', 'updatedAt'])
+        && data.outlet is string && data.outlet.size() >= 1 && data.outlet.size() <= 140
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 120
+        && data.angle is string && data.angle.size() >= 1 && data.angle.size() <= 260
+        && data.date is string && data.date.size() >= 4 && data.date.size() <= 32
+        && data.status is string && data.status.size() <= 20 && data.status in ['planned', 'in_progress', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExtraChannel(data) {
+      return data.keys().hasAll(['platform', 'handle', 'url', 'createdAt'])
+        && data.keys().hasOnly(['platform', 'handle', 'url', 'createdAt'])
+        && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 60
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 80
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role is string && data.role.size() <= 16 && data.role in ['management', 'moderator', 'admin']
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 && data.addedBy.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSupportMessage(data) {
+      return data.keys().hasAll([
+          'visitorName', 'visitorContact', 'topic', 'message',
+          'channelSource', 'aiTranscript', 'status', 'adminReply',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'visitorName', 'visitorContact', 'topic', 'message',
+          'channelSource', 'aiTranscript', 'status', 'adminReply',
+          'createdAt', 'updatedAt'
+        ])
+        && data.visitorName is string && data.visitorName.size() >= 1 && data.visitorName.size() <= 100
+        && data.visitorContact is string && data.visitorContact.size() >= 1 && data.visitorContact.size() <= 160
+        && data.topic is string && data.topic.size() <= 40 && data.topic in ['Promo Ad Support', 'Collab / Press', 'General Question', 'Live Chat Handoff', 'Technical Help']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.channelSource is string && data.channelSource.size() <= 24 && data.channelSource in ['support_inbox', 'ai_live_chat']
+        && data.aiTranscript is string && data.aiTranscript.size() <= 4000
+        && data.status is string && data.status.size() <= 20 && data.status in ['open', 'replied', 'resolved']
+        && data.adminReply is string && data.adminReply.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Health-check document for startup testConnection()
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Global Site Configuration (publicly readable; Main Admin and Management mutations only)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isManagementOrAbove() && isValidId(configId) && isValidSiteConfig(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isManagementOrAbove() && isValidId(configId) && isValidSiteConfig(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isManagementOrAbove() && isValidId(configId);
+    }
+
+    // Promotional Ad Inquiries (public create with strict defaults; PII strictly staff-only for reads/updates; Management+ deletes)
+    match /promoInquiries/{inquiryId} {
+      allow get: if isStaff() && isValidId(inquiryId);
+      allow list: if isStaff();
+      allow create: if isValidId(inquiryId)
+        && isValidPromoInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isStaff()
+        && isValidId(inquiryId)
+        && isValidPromoInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isManagementOrAbove() && isValidId(inquiryId);
+    }
+
+    // Strategy Milestone Statuses (publicly readable; verified staff can update statuses; Management+ can delete)
+    match /strategyMilestones/{milestoneId} {
+      allow get: if isValidId(milestoneId);
+      allow list: if true;
+      allow create: if isStaff() && isValidId(milestoneId) && isValidStrategyMilestone(incoming()) && incoming().actionId == milestoneId && incoming().updatedAt == request.time;
+      allow update: if isStaff() && isValidId(milestoneId) && isValidStrategyMilestone(incoming()) && incoming().actionId == existing().actionId && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isManagementOrAbove() && isValidId(milestoneId);
+    }
+
+    // Outreach & Publication Log (publicly readable; verified staff can update statuses; Management+ can create/delete)
+    match /outreachLogs/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if true;
+      allow create: if isStaff() && isValidId(entryId) && isValidOutreachEntry(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isStaff() && isValidId(entryId) && isValidOutreachEntry(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isManagementOrAbove() && isValidId(entryId);
+    }
+
+    // Extra Social Channels (publicly readable; Main Admin and Management only)
+    match /extraChannels/{channelId} {
+      allow get: if isValidId(channelId);
+      allow list: if true;
+      allow create: if isManagementOrAbove() && isValidId(channelId) && isValidExtraChannel(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isManagementOrAbove() && isValidId(channelId);
+    }
+
+    // Team Access Roster (strictly protected; ONLY Main Admin tourblame@gmail.com can list, create, or revoke Management/Moderator users)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() && isValidId(uid) && isValidAdminUser(incoming()) && incoming().addedBy == request.auth.uid && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+
+    // 24/7 Support Inbox & AI Live Chat Handoffs (public create with strict defaults; PII strictly staff-only for reads/replies; Management+ deletes)
+    match /supportMessages/{messageId} {
+      allow get: if isStaff() && isValidId(messageId);
+      allow list: if isStaff();
+      allow create: if isValidId(messageId)
+        && isValidSupportMessage(incoming())
+        && incoming().status == 'open'
+        && incoming().adminReply == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isStaff()
+        && isValidId(messageId)
+        && isValidSupportMessage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isManagementOrAbove() && isValidId(messageId);
+    }
+  }
+}

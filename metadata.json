@@ -1,0 +1,8 @@
+{
+  "name": "Blame Riad — Official Press Kit & Media Coverage Roadmap",
+  "description": "Official media press kit, biographical dossier, and public notability strategy workspace for Bangladeshi digital creator and mobile gaming streamer Blame Riad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
